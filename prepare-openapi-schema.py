@@ -3,6 +3,7 @@ import base64
 import copy
 import fnmatch
 import json
+import os
 import sys
 import urllib.error
 import urllib.request
@@ -11,6 +12,10 @@ from pathlib import Path
 
 REF_PREFIX = "#/components/schemas/"
 OPENAPI_URL = "https://api.bubblemaps.io/openapi.json"
+DEFAULT_PATTERNS = ["/v0/*"]
+PASSWORD_ENV_VAR = "SWAGGER_PASSWORD"
+# Gitignored, at the repo root: holds SWAGGER_PASSWORD=...
+ENV_FILE = Path(__file__).resolve().parent / ".env"
 
 
 def endpoint_matches(path: str, patterns: list[str]) -> bool:
@@ -485,6 +490,24 @@ def strip_timestamp_bounds(spec: dict) -> list[str]:
     return stripped
 
 
+def read_password(env_file: Path = ENV_FILE) -> str | None:
+    # The environment wins over the .env file
+    password = os.environ.get(PASSWORD_ENV_VAR)
+    if password:
+        return password
+
+    if not env_file.is_file():
+        return None
+
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        key, sep, value = line.strip().partition("=")
+        key = key.strip().removeprefix("export ").strip()
+        if sep and key == PASSWORD_ENV_VAR:
+            return value.strip().strip("'\"") or None
+
+    return None
+
+
 def load_spec_from_url(password: str) -> dict:
     credentials = f"admin:{password}".encode("utf-8")
     auth_header = base64.b64encode(credentials).decode("ascii")
@@ -627,7 +650,12 @@ def main() -> None:
         description="Filter the Bubblemaps OpenAPI spec and list kept/removed endpoints and schemas."
     )
 
-    parser.add_argument("output", help="Output OpenAPI JSON file")
+    parser.add_argument(
+        "output",
+        nargs="?",
+        default="openapi.json",
+        help="Output OpenAPI JSON file (default: openapi.json)",
+    )
 
     parser.add_argument(
         "--version",
@@ -638,13 +666,19 @@ def main() -> None:
     parser.add_argument(
         "--pattern",
         action="append",
-        required=True,
-        help='Endpoint pattern to keep, e.g. "/chains", "/map/*", "/v0/*". Can be used multiple times.',
+        help=(
+            'Endpoint pattern to keep, e.g. "/chains", "/map/*", "/v0/*". Can be used'
+            f" multiple times. Default: {', '.join(DEFAULT_PATTERNS)}"
+        ),
     )
 
     parser.add_argument(
         "--password",
-        help='Basic auth password for https://api.bubblemaps.io/openapi.json. User is always "admin".',
+        help=(
+            f"Basic auth password for {OPENAPI_URL}. User is always \"admin\"."
+            f" Default: the {PASSWORD_ENV_VAR} environment variable, or the .env file"
+            " at the repo root."
+        ),
     )
 
     parser.add_argument(
@@ -654,17 +688,22 @@ def main() -> None:
 
     args = parser.parse_args()
 
+    patterns = args.pattern or DEFAULT_PATTERNS
+
     if args.input_file:
         spec = load_spec_from_file(args.input_file)
     else:
-        if not args.password:
+        password = args.password or read_password()
+        if not password:
             print(
-                "Error: --password is required unless --input-file is provided.",
+                f"Error: no Swagger password. Set {PASSWORD_ENV_VAR} in the .env file"
+                " at the repo root (see .env.example) or in your environment, pass"
+                " --password, or use --input-file.",
                 file=sys.stderr,
             )
             sys.exit(1)
 
-        spec = load_spec_from_url(args.password)
+        spec = load_spec_from_url(password)
 
     (
         filtered,
@@ -677,7 +716,7 @@ def main() -> None:
         stripped_bounds,
     ) = filter_openapi_spec(
         spec=spec,
-        patterns=args.pattern,
+        patterns=patterns,
         version=args.version,
     )
 

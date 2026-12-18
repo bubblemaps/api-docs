@@ -8,16 +8,20 @@ Always update the versions in the example commands in the README with the latest
 
 ## OpenAPI update workflow
 
-1. Diff `openapi-old.json` vs `openapi.json`, and read `openapi-deprecated.json`. Typical checks:
-   - paths added / removed / still present but `deprecated: true`
-   - parameters, request bodies, response codes
-   - schema properties added / removed / made nullable / required-list changes
-   - enums (especially `ChainIdV0`)
-   - `info.version`
+The full procedure after an API release (fetch the spec, diff it, find credit costs and context in the API code, ask the user, update, verify) is the `update-api-docs` skill: `.claude/skills/update-api-docs/SKILL.md`. It's plain Markdown, so any agent can follow it. The rules that matter most:
+
+1. Diff `openapi-old.json` vs `openapi.json`, and read `openapi-deprecated.json`. Check operations added, removed or newly `deprecated: true`, parameters, request bodies, response codes, schema properties (added, removed, nullable, required), enums (especially `ChainIdV0`), and `info.version`.
 2. Update MDX, `docs.json` navigation, redirects, and changelog to match. Follow existing page style (credit `Info`, Warnings, Notes, Check marks, short prose).
-3. Do not invent credit costs, parameters, or behavior that are not in the spec or already documented. If a new endpoint has no credit cost in the spec, ask.
+3. Do not invent credit costs, parameters, or behavior. Credit costs come from the API code (`../api`, `bubblemaps/api` on GitHub, `production` branch): ask the user only when the code doesn't tell. Removal dates of deprecations always come from the user.
 
 Live endpoint pages use frontmatter like `openapi: "GET /v0/tokens/map/{chain}/{token_address}"`. That operation must exist in `openapi.json` or the playground breaks.
+
+`prepare-openapi-schema.py` also cleans the spec for Mintlify:
+
+- It strips the endpoint-level `description`, which Mintlify shows as a page subtitle. Explain endpoints in the MDX body instead, and check that each stripped description's content is covered there. Deprecated endpoints keep theirs: it announces the deprecation.
+- It strips `minimum` / `maximum` from timestamp parameters, which Mintlify shows as an unhelpful `Required range: 0 <= x <= 4294967294`.
+
+The script reads the Swagger password from `SWAGGER_PASSWORD` (environment, or the gitignored `.env` at the repo root). Never ask for it in a conversation or read `.env`.
 
 ## Changelog
 
@@ -35,7 +39,7 @@ Index summaries for old releases stay as they were. Mention new features before 
 
 ## Endpoint and field lifecycle
 
-There are three states. **As of 0.3.0 there are no deprecated endpoints** — do not create empty `deprecated` nav groups or folders “just in case”.
+There are three states. **As of 0.4.0 the only deprecated endpoint is `POST /v0/relationships/subgraph`** (`data/api/deprecated/subgraph.mdx`, removal announced for February 1st 2027). When it's removed and nothing else is deprecated, remove the Deprecated group, and do not create empty `deprecated` nav groups or folders “just in case”.
 
 ### Live
 
@@ -90,12 +94,24 @@ Tombstone examples: `data/api/removed/get-supported-chains.mdx`, `data/api/remov
 
 `openapi:` frontmatter values are spec paths, not MDX prose; leave `{chain}` as-is there.
 
+Mintlify renders text between two `$` as LaTeX math, so `$0.0034, with a minimum of $0.002` comes out in italics. Escape dollar signs in prose: `\$0.0034`.
+
+## Writing
+
+The docs are for API users. Keep these in mind:
+
+- **Short and user-facing.** Say what users need to call the API and use the response. Leave out internal quirks that don't change how they call it (a per-chain caching limit, which kind of node gets paginated).
+- **Explicit credit costs**: "1 per call", "10 per request + 1 per requested address".
+- **Follow the page's order.** Don't mention a concept before the page introduces it: put a caveat about history mode in the history mode bullet or section.
+- A deprecated page whose replacement has the same summary gets a different title, so the sidebar doesn't show two identical entries.
+
 ## Other conventions
 
 - **Beta** endpoints: no sidebar `tag` (it wraps the nav). Use `<Warning>This endpoint is in **beta**. Deal with caution.</Warning>` on the page; mention beta in the changelog. Example: `data/api/tokens/screenshot.mdx`.
 - Credit costs live in MDX (`<Info>**Credit cost:** …</Info>`), not in OpenAPI.
 - Prefer `/data/api/...` links in new content. Do not “fix” historical changelog hrefs; add redirects if those old paths must keep working.
 - iFrame docs (`iframe/`) are a separate product. Only touch them when the change is actually about the iFrame.
+- Git: commit directly on `main`, no release or feature branches on this repo. Push only when the user asks: Mintlify deploys `main` on push.
 
 ## Chain Release
 

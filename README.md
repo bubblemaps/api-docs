@@ -31,31 +31,35 @@ Install our Github App to auto propagate changes from your repo to your deployme
 - Mintlify dev isn't running - Run `mintlify install` it'll re-install dependencies.
 - Page loads as a 404 - Make sure you are running in a folder with `docs.json`
 
-# Open API schema preparation
+# Updating the docs after an API release
 
-Rename previous `openapi.json` to `openapi-old.json` before anything.
+With Claude Code, just ask for a documentation update ("fais une update de la doc"). The `update-api-docs` skill (`.claude/skills/update-api-docs/SKILL.md`) runs the whole workflow: it fetches the latest spec from production, diffs it, finds credit costs and context in the API codebase (`../api`), updates the pages, and only asks what it can't find. Other agents can follow the same file.
 
-Using the following command, create a new openapi file that filters out unwanted endpoints and schemas. Deprecated **properties** are removed from the published spec (deprecated **endpoints** are kept as-is when included via patterns).
-Update the version number before running the command.
+## Swagger password
 
-```
-python prepare-openapi-schema.py openapi.json \
-  --password "SWAGGER_PASSWORD" \
-  --version "0.4.0" \
-  --pattern "/v0/*"
-```
-
-Possible to pass a local file instead:
+The script fetches the spec from production with the Swagger password. Put it in a `.env` file at the repo root, which is gitignored (see `.env.example`):
 
 ```
-python prepare-openapi-schema.py openapi.json \
-  --input-file ~/Downloads/input.json \
-  --version "0.4.0" \
-  --pattern "/v0/*"
+SWAGGER_PASSWORD=...
+```
+
+An exported `SWAGGER_PASSWORD` environment variable works too, and wins over `.env`.
+
+## Open API schema preparation
+
+Start from the last published spec, then create the new filtered one. Deprecated **properties** are removed from the published spec (deprecated **endpoints** are kept as-is). Endpoint descriptions (shown as an ugly subtitle by Mintlify) and timestamp bounds are removed too. Update the version number before running the command.
+
+```
+git show HEAD:openapi.json > openapi-old.json
+python prepare-openapi-schema.py --version "0.4.0"
+```
+
+By default the script writes `openapi.json` and keeps the `/v0/*` endpoints (change with `--pattern`, repeatable). You can pass the password with `--password`, or a local file instead of fetching production:
+
+```
+python prepare-openapi-schema.py --input-file ~/Downloads/input.json --version "0.4.0"
 ```
 
 Be careful not to put the input file at the root of the project, it can be detected and used by mintlify instead of `openapi.json`
 
-The script also writes a structured JSON report of removed fields to `openapi-deprecated.json`. Use this to add MDX callouts on endpoint pages. Don't hesitate to use AI to quickstart documentation changes:
-
-> Read AGENTS.md, then update the documentation based on the difference between openapi-old.json and openapi.json, and on the deprecated response attributes that are listed in openapi-deprecated.json. Update endpoints, parameters, changelog, etc, following the existing style of the documentation.
+The script also writes a structured JSON report of removed fields to `openapi-deprecated.json`. Use it to add MDX callouts on endpoint pages. See `AGENTS.md` for the documentation conventions.

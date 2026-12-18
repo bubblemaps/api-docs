@@ -1,3 +1,7 @@
 # Local scratch files (not part of published docs)
 local/
 openapi-old.json
+# Not part of the published docs
+.env
+.env.example
+.claude/
