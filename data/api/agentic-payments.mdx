@@ -1,0 +1,35 @@
+---
+title: "Agentic Payments"
+description: "Pay for each call in USDC, without an API key"
+---
+
+Instead of using an API key, you can pay for each call in USDC with the [x402](https://www.x402.org) protocol. No account or subscription needed: this is made for AI agents and other autonomous clients.
+
+## How It Works
+
+1. Call an endpoint without the `X-ApiKey` header. The API answers `402 Payment Required`, with the accepted payment options in the `PAYMENT-REQUIRED` response header.
+2. Pay with one of these options, and send the request again with the payment. An x402 client library handles both steps for you.
+
+Payments are accepted in USDC on Base and Solana.
+
+<Check>
+  The payment is only settled when the request succeeds. A failed request costs
+  nothing.
+</Check>
+
+## Price
+
+Each call costs its credit cost × \$0.0034, with a minimum of \$0.002 per call. The optional parameters that increase the credit cost of an endpoint (like `limit` or `timestamp` on the map) increase its price the same way.
+
+For example, a base [Get Token Bubble Map](/data/api/tokens/map) call (25 credits) costs \$0.085.
+
+<Note>
+  If you make regular calls, a subscription on our [Pro
+  platform](https://pro.bubblemaps.io) is cheaper.
+</Note>
+
+## Available Endpoints
+
+All the Data API endpoints accept agentic payments, except [Get Address Metadata](/data/api/addresses/metadata) and [Get Batch Addresses Metadata](/data/api/addresses/metadata-batch), which are only available on custom plans.
+
+When a request has an `X-ApiKey` header, the API key is used and no payment is asked.

@@ -1,0 +1,21 @@
+---
+title: "Get Token Feed"
+openapi: "GET /v0/tokens/feed"
+---
+
+<Info>**Credit cost:** 1 per request.</Info>
+
+Get a feed of tokens with their market data and Bubblemaps metrics.
+
+Use the `sort` parameter to get the `trending` tokens (default) or the `new` ones.
+
+### Response
+
+- `market` includes the price, market cap, liquidity, volumes, and price changes over several periods. Each value can be `null`.
+- `metrics` includes the `bubblemaps_score`, and the `top_10_adjusted` and `fresh_wallets` supply shares. They are described in the [metrics endpoint documentation](/data/api/tokens/metrics#response). `metrics` can be `null`.
+
+<Warning>
+  Beware of the `token_key.chain` type. It is an Enum, but additional chains
+  **will** be supported in the future, without notice. Make sure that it won't
+  break your typing.
+</Warning>

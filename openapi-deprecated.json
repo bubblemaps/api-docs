@@ -1,13 +1,124 @@
 {
   "info": {
-    "version": "0.3.2"
+    "version": "0.4.0"
   },
   "summary": {
-    "total_deprecated_fields": 0,
-    "total_deprecated_occurrences": 0,
-    "endpoints_with_deprecated_fields": 0
+    "total_deprecated_fields": 3,
+    "total_deprecated_occurrences": 4,
+    "endpoints_with_deprecated_fields": 3
   },
-  "fields": [],
-  "by_endpoint": [],
-  "stripped_properties": []
+  "fields": [
+    {
+      "id": "GroupedTransferDataV0.nodes.time_nodes.relationships.data.total_value",
+      "field": "nodes.time_nodes.relationships.data.total_value",
+      "schema": "GroupedTransferDataV0",
+      "description": "Deprecated: the same as `total_amount`, use it instead.",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/v0/tokens/map/{chain}/{token_address}",
+          "mintlify_ref": "GET /v0/tokens/map/{chain}/{token_address}",
+          "usage": "response",
+          "status_code": "200"
+        }
+      ]
+    },
+    {
+      "id": "GroupedTransferDataV0.relationships.data.total_value",
+      "field": "relationships.data.total_value",
+      "schema": "GroupedTransferDataV0",
+      "description": "Deprecated: the same as `total_amount`, use it instead.",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/v0/tokens/map/{chain}/{token_address}",
+          "mintlify_ref": "GET /v0/tokens/map/{chain}/{token_address}",
+          "usage": "response",
+          "status_code": "200"
+        }
+      ]
+    },
+    {
+      "id": "GroupedTransferDataV0.data.total_value",
+      "field": "data.total_value",
+      "schema": "GroupedTransferDataV0",
+      "description": "Deprecated: the same as `total_amount`, use it instead.",
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/v0/addresses/subgraph",
+          "mintlify_ref": "POST /v0/addresses/subgraph",
+          "usage": "response",
+          "status_code": "200"
+        },
+        {
+          "method": "POST",
+          "path": "/v0/relationships/subgraph",
+          "mintlify_ref": "POST /v0/relationships/subgraph",
+          "usage": "response",
+          "status_code": "200"
+        }
+      ]
+    }
+  ],
+  "by_endpoint": [
+    {
+      "method": "GET",
+      "path": "/v0/tokens/map/{chain}/{token_address}",
+      "mintlify_ref": "GET /v0/tokens/map/{chain}/{token_address}",
+      "deprecated_fields": [
+        {
+          "field": "nodes.time_nodes.relationships.data.total_value",
+          "usage": "response",
+          "description": "Deprecated: the same as `total_amount`, use it instead.",
+          "schema": "GroupedTransferDataV0",
+          "status_code": "200"
+        },
+        {
+          "field": "relationships.data.total_value",
+          "usage": "response",
+          "description": "Deprecated: the same as `total_amount`, use it instead.",
+          "schema": "GroupedTransferDataV0",
+          "status_code": "200"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v0/addresses/subgraph",
+      "mintlify_ref": "POST /v0/addresses/subgraph",
+      "deprecated_fields": [
+        {
+          "field": "data.total_value",
+          "usage": "response",
+          "description": "Deprecated: the same as `total_amount`, use it instead.",
+          "schema": "GroupedTransferDataV0",
+          "status_code": "200"
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/v0/relationships/subgraph",
+      "mintlify_ref": "POST /v0/relationships/subgraph",
+      "deprecated_fields": [
+        {
+          "field": "data.total_value",
+          "usage": "response",
+          "description": "Deprecated: the same as `total_amount`, use it instead.",
+          "schema": "GroupedTransferDataV0",
+          "status_code": "200"
+        }
+      ]
+    }
+  ],
+  "stripped_properties": [
+    {
+      "property": "total_value",
+      "path_in_object": "total_value",
+      "schema": "GroupedTransferDataV0",
+      "description": "Deprecated: the same as `total_amount`, use it instead.",
+      "location": "components.schemas"
+    }
+  ]
 }

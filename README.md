@@ -35,12 +35,13 @@ Install our Github App to auto propagate changes from your repo to your deployme
 
 Rename previous `openapi.json` to `openapi-old.json` before anything.
 
-Create a new openapi file that filters out unwanted endpoints and schemas. Deprecated **properties** are removed from the published spec (deprecated **endpoints** are kept as-is when included via patterns).
+Using the following command, create a new openapi file that filters out unwanted endpoints and schemas. Deprecated **properties** are removed from the published spec (deprecated **endpoints** are kept as-is when included via patterns).
+Update the version number before running the command.
 
 ```
 python prepare-openapi-schema.py openapi.json \
   --password "SWAGGER_PASSWORD" \
-  --version "0.3.2" \
+  --version "0.4.0" \
   --pattern "/v0/*"
 ```
 
@@ -49,7 +50,7 @@ Possible to pass a local file instead:
 ```
 python prepare-openapi-schema.py openapi.json \
   --input-file ~/Downloads/input.json \
-  --version "0.3.2" \
+  --version "0.4.0" \
   --pattern "/v0/*"
 ```
 

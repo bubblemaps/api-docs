@@ -1,0 +1,37 @@
+---
+title: "Get Address Transfers"
+openapi: "GET /v0/addresses/transfers/{address}"
+---
+
+<Info>**Credit cost:** 1 per call.</Info>
+
+Get the transfers of an address, sorted by date. They are up to date.
+
+You'll find the parameters and response schemas at the end of this page, but here's some additional context:
+
+### Parameters
+
+- Transfers are sorted by date, latest first. Use `order=asc` to get the oldest first.
+- Use `direction=in` to only get the transfers received by the address, or `direction=out` for the ones it sent. Both are returned by default.
+- Use `from_timestamp` and `to_timestamp` (unix timestamps in seconds, inclusive) to only get the transfers of a given period.
+
+### Pagination
+
+Results are paginated, with up to 5000 transfers per page: pass the `next_cursor` of the response as the `cursor` parameter to get the next page, and keep the other parameters unchanged.
+
+<Warning>
+  Only `next_cursor` tells whether another page follows: it is `null` on the
+  last page. A page can hold fewer transfers than the maximum, even none.
+</Warning>
+
+### Response
+
+- `amount` is in token units, and `raw_amount` is in the token's smallest unit as on chain (wei for ETH), as a string so that no JSON parser rounds it. Either can be `null` when it is unknown: fallback accordingly.
+- `date` is the block time of the transfer, as a unix timestamp in **milliseconds** (the timestamp parameters are in seconds).
+- This endpoint returns all onchain transfers, including spam tokens. `token_is_indexed` tells whether the token is an [indexed token](/data/api/token-model#indexed-tokens), which you can use to filter transfers and keep only the ones from the most meaningful tokens.
+
+<Warning>
+  Beware of the `token_key.chain` type. It is an Enum, but additional chains
+  **will** be supported in the future, without notice. Make sure that it won't
+  break your typing.
+</Warning>

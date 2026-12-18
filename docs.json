@@ -38,11 +38,13 @@
         "pages": [
           "data/api/introduction",
           "data/api/authentication",
+          "data/api/agentic-payments",
           "data/api/token-model",
           {
             "group": "Changelog",
             "pages": [
               "data/api/changelog/index",
+              "data/api/changelog/2026-12-18",
               "data/api/changelog/2026-10-16",
               "data/api/changelog/2026-09-16",
               "data/api/changelog/2026-09-08",
@@ -68,6 +70,7 @@
               "data/api/tokens/metrics",
               "data/api/tokens/top-holders",
               "data/api/tokens/search",
+              "data/api/tokens/feed",
               "data/api/tokens/metadata",
               "data/api/tokens/metadata-batch"
             ]
@@ -77,14 +80,16 @@
             "expanded": true,
             "pages": [
               "data/api/addresses/metadata",
-              "data/api/addresses/metadata-batch"
+              "data/api/addresses/metadata-batch",
+              "data/api/addresses/transfers",
+              "data/api/addresses/subgraph"
             ]
           },
           {
-            "group": "Relationships",
-            "expanded": true,
+            "group": "Deprecated",
+            "expanded": false,
             "pages": [
-              "data/api/relationships/subgraph"
+              "data/api/deprecated/subgraph"
             ]
           }
         ],
@@ -120,6 +125,10 @@
     {
       "source": "/data/api/deprecated/get-map-data",
       "destination": "/data/api/removed/get-map-data"
+    },
+    {
+      "source": "/data/api/relationships/subgraph",
+      "destination": "/data/api/deprecated/subgraph"
     }
   ]
 }

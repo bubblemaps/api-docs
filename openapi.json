@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Bubblemaps Data API",
-    "version": "0.3.2"
+    "version": "0.4.0"
   },
   "servers": [
     {
@@ -80,6 +80,62 @@
                     "$ref": "#/components/schemas/TokenDetailsV0"
                   },
                   "title": "Response Search Tokens V0 Tokens Search Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v0/tokens/feed": {
+      "get": {
+        "tags": [
+          "v0"
+        ],
+        "summary": "Get Token Feed",
+        "operationId": "get_token_feed_v0_tokens_feed_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "trending",
+                "new"
+              ],
+              "type": "string",
+              "default": "trending",
+              "title": "Sort"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FeedTokenV0"
+                  },
+                  "title": "Response Get Token Feed V0 Tokens Feed Get"
                 }
               }
             }
@@ -293,7 +349,6 @@
                   "type": "null"
                 }
               ],
-              "ge": 0,
               "title": "The unix timestamp in seconds."
             }
           },
@@ -398,8 +453,17 @@
                   "type": "null"
                 }
               ],
-              "ge": 0,
-              "title": "Timestamp"
+              "title": "The unix timestamp in seconds of the holders snapshot. The magic nodes and relationships still come from the later transfers too, unless cutoff_transfers is true."
+            }
+          },
+          {
+            "name": "cutoff_transfers",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "title": "If true, find the magic nodes and build the relationships (and so the clusters and metrics) from the transfers up to the timestamp only, like the holders. No effect without a timestamp.",
+              "default": false
             }
           },
           {
@@ -694,14 +758,189 @@
         ]
       }
     },
-    "/v0/relationships/subgraph": {
+    "/v0/addresses/transfers/{address}": {
+      "get": {
+        "tags": [
+          "v0"
+        ],
+        "summary": "Get Address Transfers",
+        "operationId": "get_address_transfers_v0_addresses_transfers__address__get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "address",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The address to get the transfers of",
+              "examples": [
+                "0x1a9c8182c09f50c8318d769245bea52c32be35bc"
+              ],
+              "title": "Address"
+            },
+            "description": "The address to get the transfers of"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{1,20}_\\d{1,39}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The cursor the previous page gave, to get the next one. Keep the other parameters unchanged from one page to the next.",
+              "title": "Cursor"
+            },
+            "description": "The cursor the previous page gave, to get the next one. Keep the other parameters unchanged from one page to the next."
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "asc",
+                    "desc"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sort by date: `desc` (latest first, the default) or `asc`.",
+              "title": "Order"
+            },
+            "description": "Sort by date: `desc` (latest first, the default) or `asc`."
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "in",
+                    "out"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "`in`: only the transfers received by the address, `out`: only the ones it sent. Both when absent.",
+              "title": "Direction"
+            },
+            "description": "`in`: only the transfers received by the address, `out`: only the ones it sent. Both when absent."
+          },
+          {
+            "name": "from_timestamp",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Unix timestamp in seconds: only the transfers from this second on, inclusive.",
+              "examples": [
+                1735689600
+              ],
+              "title": "From Timestamp"
+            },
+            "description": "Unix timestamp in seconds: only the transfers from this second on, inclusive."
+          },
+          {
+            "name": "to_timestamp",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Unix timestamp in seconds: only the transfers up to this second, inclusive.",
+              "examples": [
+                1767225599
+              ],
+              "title": "To Timestamp"
+            },
+            "description": "Unix timestamp in seconds: only the transfers up to this second, inclusive."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransfersPageV0"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v0/addresses/subgraph": {
       "post": {
         "tags": [
           "v0"
         ],
         "summary": "Get Subgraph Relationships",
-        "operationId": "get_subgraph_relationships_v0_relationships_subgraph_post",
+        "operationId": "get_subgraph_relationships_v0_addresses_subgraph_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "title": "If true, bypass cache and force a refresh to latest data.",
+              "default": false
+            }
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -720,8 +959,7 @@
                 ]
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -729,10 +967,86 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/GroupedTransferV0"
                   },
+                  "title": "Response Get Subgraph Relationships V0 Addresses Subgraph Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v0/relationships/subgraph": {
+      "post": {
+        "tags": [
+          "v0"
+        ],
+        "summary": "Get Subgraph Relationships",
+        "description": "Deprecated: use `POST /v0/addresses/subgraph`, which takes the same body and returns the same response.",
+        "operationId": "get_subgraph_relationships_v0_relationships_subgraph_post",
+        "deprecated": true,
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "title": "If true, bypass cache and force a refresh to latest data.",
+              "default": false
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubgraphRequestV0",
+                "examples": [
+                  {
+                    "addresses": [
+                      "0xb93b36f305464761abdbd01d7731d4ba496fb6fb",
+                      "0x55fc36e37ee5c04df5803a9a48b9134b26dd167c"
+                    ],
+                    "context_token_key": {
+                      "chain": "eth",
+                      "address": "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
                   "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GroupedTransferV0"
+                  },
                   "title": "Response Get Subgraph Relationships V0 Relationships Subgraph Post"
                 }
               }
@@ -748,12 +1062,7 @@
               }
             }
           }
-        },
-        "security": [
-          {
-            "APIKeyHeader": []
-          }
-        ]
+        }
       }
     }
   },
@@ -1058,11 +1367,279 @@
         ],
         "title": "ClusterTimeNodeV0"
       },
+      "FeedMarketV0": {
+        "properties": {
+          "price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "market_cap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Cap"
+          },
+          "liquidity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liquidity"
+          },
+          "volume_24h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume 24H"
+          },
+          "volume_5m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume 5M"
+          },
+          "volume_1h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume 1H"
+          },
+          "volume_6h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volume 6H"
+          },
+          "price_change_5m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Change 5M"
+          },
+          "price_change_1h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Change 1H"
+          },
+          "price_change_6h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Change 6H"
+          },
+          "price_change_24h": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Change 24H"
+          }
+        },
+        "type": "object",
+        "required": [
+          "price",
+          "market_cap",
+          "liquidity",
+          "volume_24h",
+          "volume_5m",
+          "volume_1h",
+          "volume_6h",
+          "price_change_5m",
+          "price_change_1h",
+          "price_change_6h",
+          "price_change_24h"
+        ],
+        "title": "FeedMarketV0"
+      },
+      "FeedMetricsV0": {
+        "properties": {
+          "scores": {
+            "$ref": "#/components/schemas/FeedScoresV0"
+          },
+          "supply_stats": {
+            "$ref": "#/components/schemas/FeedSupplyStatsV0"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scores",
+          "supply_stats"
+        ],
+        "title": "FeedMetricsV0"
+      },
+      "FeedScoresV0": {
+        "properties": {
+          "bubblemaps_score": {
+            "type": "number",
+            "title": "Bubblemaps Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bubblemaps_score"
+        ],
+        "title": "FeedScoresV0"
+      },
+      "FeedSupplyStatsV0": {
+        "properties": {
+          "top_10_adjusted": {
+            "type": "number",
+            "title": "Top 10 Adjusted"
+          },
+          "fresh_wallets": {
+            "type": "number",
+            "title": "Fresh Wallets"
+          }
+        },
+        "type": "object",
+        "required": [
+          "top_10_adjusted",
+          "fresh_wallets"
+        ],
+        "title": "FeedSupplyStatsV0"
+      },
+      "FeedTokenV0": {
+        "properties": {
+          "token_key": {
+            "$ref": "#/components/schemas/TokenKey"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TokenMetadata"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_block_timestamp": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created Block Timestamp"
+          },
+          "launchpad": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Launchpad"
+          },
+          "market": {
+            "$ref": "#/components/schemas/FeedMarketV0"
+          },
+          "metrics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FeedMetricsV0"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bubblemaps_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bubblemaps Score"
+          },
+          "bolts": {
+            "type": "integer",
+            "title": "Bolts",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "token_key",
+          "metadata",
+          "created_block_timestamp",
+          "launchpad",
+          "market",
+          "metrics",
+          "bubblemaps_score"
+        ],
+        "title": "FeedTokenV0"
+      },
       "GroupedTransferDataV0": {
         "properties": {
-          "total_value": {
+          "total_amount": {
             "type": "number",
-            "title": "Total Value"
+            "title": "Total Amount",
+            "description": "The amount of the transfers together, in token units."
           },
           "total_transfers": {
             "type": "integer",
@@ -1082,7 +1659,7 @@
         },
         "type": "object",
         "required": [
-          "total_value",
+          "total_amount",
           "total_transfers",
           "first_date",
           "last_date",
@@ -1596,6 +2173,121 @@
           "is_indexed"
         ],
         "title": "TokenMetadata"
+      },
+      "TransferDataV0": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount",
+            "description": "The amount transferred, in token units. Null when it is unknown: Bubblemaps stores no amount for some Solana instructions (closing a token account), and outside Solana the decimals of a token that is not indexed can be unknown. A float: a very large amount keeps about 15 significant digits."
+          },
+          "raw_amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Amount",
+            "description": "The amount transferred, in the token's smallest unit, as on chain (wei for ETH): a whole number, as a string so that no JSON parser rounds it. On Solana, derived from `amount` and the token's decimals. Null when it is unknown: Bubblemaps stores no amount for some Solana instructions (closing a token account), and on Solana the decimals of a token that is not indexed can be unknown. Bubblemaps stores the amounts as floats: past about 15 significant digits, the last digits are approximate.",
+            "examples": [
+              "1500000000000000000"
+            ]
+          },
+          "date": {
+            "type": "integer",
+            "title": "Date",
+            "description": "The transfer's block time, unix timestamp in ms."
+          },
+          "tx_hash": {
+            "type": "string",
+            "title": "Tx Hash"
+          },
+          "token_key": {
+            "$ref": "#/components/schemas/TokenKey"
+          },
+          "token_is_indexed": {
+            "type": "boolean",
+            "title": "Token Is Indexed",
+            "description": "Whether Bubblemaps indexes the token."
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount",
+          "raw_amount",
+          "date",
+          "tx_hash",
+          "token_key",
+          "token_is_indexed"
+        ],
+        "title": "TransferDataV0"
+      },
+      "TransferV0": {
+        "properties": {
+          "from_address": {
+            "type": "string",
+            "title": "From Address"
+          },
+          "to_address": {
+            "type": "string",
+            "title": "To Address"
+          },
+          "rel_type": {
+            "type": "string",
+            "const": "TRANSFER",
+            "title": "Rel Type",
+            "default": "TRANSFER"
+          },
+          "data": {
+            "$ref": "#/components/schemas/TransferDataV0"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from_address",
+          "to_address",
+          "data"
+        ],
+        "title": "TransferV0"
+      },
+      "TransfersPageV0": {
+        "properties": {
+          "transfers": {
+            "items": {
+              "$ref": "#/components/schemas/TransferV0"
+            },
+            "type": "array",
+            "title": "Transfers"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor",
+            "description": "Pass it as `cursor` to get the next page. Null on the last page: only this field tells whether another page follows."
+          }
+        },
+        "type": "object",
+        "required": [
+          "transfers",
+          "next_cursor"
+        ],
+        "title": "TransfersPageV0"
       },
       "ValidationError": {
         "properties": {

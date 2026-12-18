@@ -420,6 +420,71 @@ def strip_deprecated_from_spec(spec: dict) -> tuple[dict, list[dict]]:
     return spec, removed
 
 
+def strip_operation_descriptions(spec: dict) -> list[str]:
+    # Mintlify shows an operation's description as the page subtitle: endpoint
+    # explanations live in the MDX pages instead. A deprecated operation keeps
+    # its description, which announces the deprecation.
+    stripped: list[str] = []
+
+    for path, path_item in spec.get("paths", {}).items():
+        if not isinstance(path_item, dict):
+            continue
+
+        for method, operation in path_item.items():
+            if not isinstance(operation, dict) or "responses" not in operation:
+                continue
+
+            if operation.get("deprecated"):
+                continue
+
+            if operation.pop("description", None) is not None:
+                stripped.append(f"{method.upper()} {path}")
+
+    return stripped
+
+
+def strip_bounds(schema) -> bool:
+    removed = False
+
+    if isinstance(schema, dict):
+        for key in ("minimum", "maximum"):
+            if schema.pop(key, None) is not None:
+                removed = True
+
+        for value in schema.values():
+            removed = strip_bounds(value) or removed
+
+    elif isinstance(schema, list):
+        for item in schema:
+            removed = strip_bounds(item) or removed
+
+    return removed
+
+
+def strip_timestamp_bounds(spec: dict) -> list[str]:
+    # Mintlify shows a parameter's bounds as "Required range: 0 <= x <= ...",
+    # which says nothing useful about a unix timestamp.
+    stripped: list[str] = []
+
+    for path, path_item in spec.get("paths", {}).items():
+        if not isinstance(path_item, dict):
+            continue
+
+        for method, operation in path_item.items():
+            if not isinstance(operation, dict) or "responses" not in operation:
+                continue
+
+            for param in operation.get("parameters", []):
+                if not isinstance(param, dict):
+                    continue
+
+                name = param.get("name") or ""
+                if "timestamp" in name and strip_bounds(param.get("schema")):
+                    stripped.append(f"{method.upper()} {path} {name}")
+
+    return stripped
+
+
 def load_spec_from_url(password: str) -> dict:
     credentials = f"admin:{password}".encode("utf-8")
     auth_header = base64.b64encode(credentials).decode("ascii")
@@ -504,7 +569,9 @@ def filter_openapi_spec(
     spec: dict,
     patterns: list[str],
     version: str,
-) -> tuple[dict, list[str], list[str], list[str], list[str], dict]:
+) -> tuple[
+    dict, list[str], list[str], list[str], list[str], dict, list[str], list[str]
+]:
     filtered = copy.deepcopy(spec)
 
     original_paths = set(filtered.get("paths", {}).keys())
@@ -524,6 +591,9 @@ def filter_openapi_spec(
 
     filtered, stripped_properties = strip_deprecated_from_spec(filtered)
     deprecated_report["stripped_properties"] = stripped_properties
+
+    stripped_descriptions = strip_operation_descriptions(filtered)
+    stripped_bounds = strip_timestamp_bounds(filtered)
 
     filtered, kept_schemas, removed_schemas = prune_unused_schemas(filtered)
 
@@ -547,6 +617,8 @@ def filter_openapi_spec(
         kept_schemas,
         removed_schemas,
         deprecated_report,
+        stripped_descriptions,
+        stripped_bounds,
     )
 
 
@@ -594,12 +666,19 @@ def main() -> None:
 
         spec = load_spec_from_url(args.password)
 
-    filtered, kept_paths, removed_paths, kept_schemas, removed_schemas, deprecated_report = (
-        filter_openapi_spec(
-            spec=spec,
-            patterns=args.pattern,
-            version=args.version,
-        )
+    (
+        filtered,
+        kept_paths,
+        removed_paths,
+        kept_schemas,
+        removed_schemas,
+        deprecated_report,
+        stripped_descriptions,
+        stripped_bounds,
+    ) = filter_openapi_spec(
+        spec=spec,
+        patterns=args.pattern,
+        version=args.version,
     )
 
     output_path = Path(args.output)
@@ -618,6 +697,14 @@ def main() -> None:
     print(f"\nRemoved endpoints ({len(removed_paths)}):")
     for path in removed_paths:
         print(f"  - {path}")
+
+    print(f"\nStripped endpoint descriptions ({len(stripped_descriptions)}):")
+    for endpoint in stripped_descriptions:
+        print(f"  - {endpoint}")
+
+    print(f"\nStripped timestamp bounds ({len(stripped_bounds)}):")
+    for parameter in stripped_bounds:
+        print(f"  - {parameter}")
 
     print(f"\nKept schemas ({len(kept_schemas)}):")
     for schema in kept_schemas:

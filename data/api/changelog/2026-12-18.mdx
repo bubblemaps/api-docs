@@ -1,0 +1,47 @@
+---
+title: "2026-12-18"
+---
+
+API version `0.4.0`.
+
+### Deprecated Endpoints
+
+<Warning>
+  The following endpoint is now deprecated. It still works at the time of
+  writing but will be removed on <b>Monday, February 1st 2027</b>. Migrate right now.
+</Warning>
+
+- [`POST /v0/relationships/subgraph`](/data/api/deprecated/subgraph) → use [`POST /v0/addresses/subgraph`](/data/api/addresses/subgraph) instead <i>(one-to-one migration: same body and response)</i>
+
+### Deprecated Response Fields
+
+<Warning>
+  The following response fields are deprecated. They are still returned at the
+  time of writing but are no longer documented in the published OpenAPI schema
+  and will be removed on <b>Monday, February 1st 2027</b>. Migrate right now.
+</Warning>
+
+On [`GET /v0/tokens/map/{chain}/{token_address}`](/data/api/tokens/map):
+
+- `relationships.data.total_value` → use `relationships.data.total_amount` instead <i>(same value)</i>
+- `nodes.time_nodes.relationships.data.total_value` → use `nodes.time_nodes.relationships.data.total_amount` instead <i>(same value)</i>
+
+On [`POST /v0/addresses/subgraph`](/data/api/addresses/subgraph) and [`POST /v0/relationships/subgraph`](/data/api/deprecated/subgraph):
+
+- `data.total_value` → use `data.total_amount` instead <i>(same value)</i>
+
+### New Features
+
+<Check>
+  Agentic payments, address transfers, a token feed, and a transfer cutoff for
+  maps history mode are now available!
+</Check>
+
+- Added [agentic payments](/data/api/agentic-payments): pay for each call in USDC with x402, without an API key
+- Added [Get Address Transfers](/data/api/addresses/transfers) endpoint, with pagination and filters on direction and period
+- Added [Get Token Feed](/data/api/tokens/feed) endpoint, sorted by `trending` or `new`
+- Added [`POST /v0/addresses/subgraph`](/data/api/addresses/subgraph), the new path of the subgraph endpoint
+- Added `refresh` query parameter on the subgraph endpoints, to force a data update
+- Added `cutoff_transfers` query parameter on [Get Token Bubble Map](/data/api/tokens/map): in history mode, builds the magic nodes and relationships (and so the clusters and metrics) from the transfers up to the `timestamp` only. [See its limits](/data/api/tokens/map#history-mode)
+- On historical maps, `metrics.supply_stats.fresh_wallets` now counts the wallets that were less than 10 days old at the `timestamp`, instead of at the time of the request
+- Grouped transfers data now include `total_amount`, the amount of the transfers together in token units

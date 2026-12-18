@@ -1,18 +1,26 @@
 ---
 title: "Get Addresses Subgraph"
-openapi: "POST /v0/relationships/subgraph"
+openapi: "POST /v0/addresses/subgraph"
 ---
 
-<Info>**Credit cost:** 10 per request + 1 per requested address.</Info>
+<Info>**Credit cost:** 10 per request + 1 per requested address, +25 with `context_token_key`.</Info>
+
+<Warning>
+  Response field `data.total_value` is deprecated, use `data.total_amount`
+  instead. See the [changelog](/data/api/changelog/2026-12-18).
+</Warning>
 
 Get all the transfers between a given list of addresses.
 
 By default, only the transfers of [indexed tokens](/data/api/token-model#indexed-tokens) are included. Use the `context_token_key` body parameter to force the inclusion of transfers of a specific token.
 
+Data can be cached for performance. If you need to force a refresh, you can use the `refresh=true` query param.
+
 <Check>
   Transfers are grouped based on the `(from_address, to_address, token_ref)`
   key. Meaning that if `A` sends some `BMT` to `B` multiple times, these
   transfers will be grouped as a unique `GROUPED_TRANSFER` relationship object.
+  `total_amount` is the amount of these transfers together, in token units.
 </Check>
 
 <Warning>
@@ -22,6 +30,6 @@ By default, only the transfers of [indexed tokens](/data/api/token-model#indexed
 
 <Info>
   Relationships between two supernodes (addresses with high volume of transfers)
-  are ignored. Rrelationships between a supernode and a non-supernode are
+  are ignored. Relationships between a supernode and a non-supernode are
   included though.
 </Info>

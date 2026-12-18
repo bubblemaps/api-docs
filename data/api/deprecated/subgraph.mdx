@@ -1,0 +1,22 @@
+---
+title: "Get Relationships Subgraph"
+openapi: "POST /v0/relationships/subgraph"
+---
+
+<Warning>
+  Deprecated: use [`POST /v0/addresses/subgraph`](/data/api/addresses/subgraph)
+  instead, which takes the same body and returns the same response. This
+  endpoint will be removed on <b>Monday, February 1st 2027</b>. See the
+  [changelog](/data/api/changelog/2026-12-18).
+</Warning>
+
+<Info>**Credit cost:** 10 per request + 1 per requested address, +25 with `context_token_key`.</Info>
+
+Get all the transfers between a given list of addresses.
+
+By default, only the transfers of [indexed tokens](/data/api/token-model#indexed-tokens) are included. Use the `context_token_key` body parameter to force the inclusion of transfers of a specific token.
+
+<Warning>
+  Response field `data.total_value` is deprecated, use `data.total_amount`
+  instead. See the [changelog](/data/api/changelog/2026-12-18).
+</Warning>

@@ -9,6 +9,8 @@ Easy access to token stats and scores.
 
 Magic nodes and time nodes are used to compute adjusted scores. If you need more control over the parameters, use the [Get Token Bubble Map](/data/api/tokens/map) endpoint that includes a similar `metrics` object.
 
+Metrics are computed after clustering, and we recommend using them as is: `top_10_adjusted` for example. For a less aggressive clustering, use the [Get Token Bubble Map](/data/api/tokens/map) endpoint with `use_magic_nodes=false` and `use_time_nodes=false`. If you need metrics before clustering, you can return the nodes of the map and compute your own metrics yourself.
+
 ### Response
 
 `supply_stats` describe supply shares percentage in `[0, 1]` format. For exemple, `supply_stats.fresh_wallets = 0.15` means that 15% of the supply is held by fresh wallets.

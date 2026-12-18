@@ -7,6 +7,11 @@ description: "Get Access to the Bubblemaps API"
 
 To access this API, you'll need an API key. Get one on our [Pro platform](https://pro.bubblemaps.io).
 
+<Check>
+  No API key? AI agents and other clients can also pay for each call in USDC.
+  See [Agentic Payments](/data/api/agentic-payments).
+</Check>
+
 ## Credits
 
 You get monthly API credits depending on your susbcription. Credit usage resets on your subscription monthly renew date. Monitor and manage your subscription with our [Pro platform](https://pro.bubblemaps.io).
@@ -18,6 +23,8 @@ If you go above your available credits, you'll start getting 429 errors.
   parameters that increase the consumed credit when used. It's all detailed in
   the documentation of each endpoint.
 </Note>
+
+Failed requests (any response other than `2xx`) consume a flat rate of 0.05 credits, whatever the endpoint.
 
 <Info>
   Additionally to this credit system, a 10k calls/minute rate limit is applied
